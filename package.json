@@ -11,7 +11,7 @@
   },
   "scripts": {
     "aoc": "node src/cli/main.ts",
-    "dev": "vitest --project days --reporter=verbose",
+    "dev": "vitest watch --project days --reporter=verbose",
     "test": "vitest run",
     "typecheck": "tsc",
     "lint": "oxlint --type-aware --deny-warnings",
