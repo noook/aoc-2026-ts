@@ -36,7 +36,7 @@ export function readRealInput(dir: string): string | undefined {
   return existsSync(file) ? normalizeInput(readFileSync(file, "utf-8")) : undefined;
 }
 
-function exampleLabel(example: Example): string {
+export function exampleLabel(example: Example): string {
   return example.input === undefined ? (example.file ?? DEFAULT_EXAMPLE_FILE) : "inline example";
 }
 
