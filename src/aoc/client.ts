@@ -1,6 +1,6 @@
-import { formatDuration, isUnlocked, unlockAt } from "./calendar.ts";
+import { formatDuration, untilUnlock } from "./calendar.ts";
 import type { Config } from "./config.ts";
-import { parseSubmitResponse, type SubmitOutcome } from "./answers.ts";
+import type { SubmitOutcome } from "./answers.ts";
 
 export type AocErrorKind = "no-session" | "bad-session" | "locked" | "not-found" | "http";
 
@@ -41,16 +41,16 @@ export class AocClient {
       method: "POST",
       body,
     });
+    // Loaded on demand: the HTML parser is the slowest import of the CLI.
+    const { parseSubmitResponse } = await import("./answers.ts");
     return parseSubmitResponse(html);
   }
 
   /** Requesting a locked puzzle is asked against by the AoC maintainers, so it is refused before any request. */
   #assertUnlocked(day: number): void {
     const { year } = this.#config;
-    if (!isUnlocked(year, day)) {
-      const wait = unlockAt(year, day).getTime() - Date.now();
-      throw new AocError("locked", `Day ${day} unlocks in ${formatDuration(wait)} (midnight in New York)`);
-    }
+    const wait = untilUnlock(year, day);
+    if (wait > 0) throw new AocError("locked", `Day ${day} unlocks in ${formatDuration(wait)} (midnight in New York)`);
   }
 
   async #request(

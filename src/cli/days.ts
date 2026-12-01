@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { padDay, parseDay, todaysDay } from "../aoc/calendar.ts";
+import { parseDay, todaysDay } from "../aoc/calendar.ts";
 import type { Config } from "../aoc/config.ts";
 import { SOLUTION_FILE } from "../aoc/paths.ts";
 import { UserError } from "./ui.ts";
@@ -12,7 +12,7 @@ export function existingDays(config: Config): number[] {
   return readdirSync(root)
     .filter((name) => /^\d{2}$/.test(name) && existsSync(join(root, name, SOLUTION_FILE)))
     .map(Number)
-    .sort((a, b) => a - b);
+    .toSorted((a, b) => a - b);
 }
 
 /**
@@ -39,8 +39,4 @@ export function resolveDay(config: Config, argument: string | undefined, mode: "
   const current = latest ?? today;
   if (current === undefined) throw new UserError("No day yet: run `pnpm aoc new` first.");
   return current;
-}
-
-export function dayLabel(day: number): string {
-  return `Day ${padDay(day)}`;
 }

@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // These are used by the days (days/NN/solution.ts and solution.test.ts), which do not exist before the puzzles do.
+  "entry": ["src/lib/index.ts", "src/runtime/testing.ts"],
+  "project": ["src/**/*.ts"],
+  // `#lib` is imported only by the days, so it looks unused until the first one exists.
+  "exclude": ["subpaths"],
+}

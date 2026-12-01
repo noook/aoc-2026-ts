@@ -1,14 +1,6 @@
 import { spawn } from "node:child_process";
 import { AocError } from "../aoc/client.ts";
 import { HELP, parseCli } from "./args.ts";
-import { all } from "./commands/all.ts";
-import { bench } from "./commands/bench.ts";
-import { download } from "./commands/fetch.ts";
-import { examples } from "./commands/examples.ts";
-import { newDay } from "./commands/new.ts";
-import { read } from "./commands/read.ts";
-import { solve } from "./commands/solve.ts";
-import { test } from "./commands/test.ts";
 import { createServices } from "./context.ts";
 import { FAIL, UserError } from "./ui.ts";
 
@@ -29,26 +21,29 @@ async function main(argv: string[]): Promise<void> {
     return;
   }
 
+  // Commands are loaded on demand: `solve` should not pay for the HTML parser that `new` needs.
   const services = createServices();
   switch (command) {
     case "new":
-      return newDay(services, positionals, flags);
+      return (await import("./commands/new.ts")).newDay(services, positionals, flags);
     case "download":
-      return download(services, positionals, flags);
+      return (await import("./commands/fetch.ts")).download(services, positionals, flags);
     case "read":
-      return read(services, positionals, flags);
+      return (await import("./commands/read.ts")).read(services, positionals, flags);
     case "examples":
-      return examples(services, positionals, flags);
+      return (await import("./commands/examples.ts")).examples(services, positionals, flags);
     case "solve":
-      return solve(services, positionals, flags, { submit: Boolean(flags.submit) });
+      return (await import("./commands/solve.ts")).solve(services, positionals, flags, {
+        submit: Boolean(flags.submit),
+      });
     case "submit":
-      return solve(services, positionals, flags, { submit: true });
+      return (await import("./commands/solve.ts")).solve(services, positionals, flags, { submit: true });
     case "all":
-      return all(services);
+      return (await import("./commands/all.ts")).all(services);
     case "bench":
-      return bench(services, positionals, flags);
+      return (await import("./commands/bench.ts")).bench(services, positionals, flags);
     case "test":
-      return test(services, positionals, flags);
+      return (await import("./commands/test.ts")).test(services, positionals, flags);
     default:
       throw new UserError(`Unknown command "${command}". Run \`pnpm aoc --help\`.`);
   }

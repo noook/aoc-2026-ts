@@ -49,10 +49,12 @@ describe("StateStore", () => {
 
   it("honours the cool-down, then lets go", () => {
     const store = new StateStore(path);
-    const now = new Date("2026-12-01T10:00:00Z");
+    const now = Temporal.Instant.from("2026-12-01T10:00:00Z");
     store.setCooldown(60_000, now);
-    expect(store.checkSubmission(1, 1, "1", new Date("2026-12-01T10:00:30Z"))).toMatchObject({ ok: false });
-    expect(store.checkSubmission(1, 1, "1", new Date("2026-12-01T10:01:01Z"))).toEqual({ ok: true });
+    expect(store.checkSubmission(1, 1, "1", Temporal.Instant.from("2026-12-01T10:00:30Z"))).toMatchObject({
+      ok: false,
+    });
+    expect(store.checkSubmission(1, 1, "1", Temporal.Instant.from("2026-12-01T10:01:01Z"))).toEqual({ ok: true });
   });
 
   it("explains a file of the wrong shape instead of silently resetting it", () => {

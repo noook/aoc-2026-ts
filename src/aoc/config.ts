@@ -1,7 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { z } from "zod";
 import { currentYear } from "./calendar.ts";
 
 export interface Config {
@@ -14,31 +13,37 @@ export interface Config {
   root: string;
 }
 
-const envSchema = z.object({
-  AOC_YEAR: z.coerce.number().int().min(2015).optional(),
-  AOC_SESSION: z.string().trim().optional(),
-  AOC_BASE_URL: z.url().optional(),
-  AOC_USER_AGENT: z.string().trim().optional(),
-  /** Test hook: where `days/` and `.aoc/` live. Defaults to this repository. */
-  AOC_ROOT: z.string().optional(),
-});
-
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 
-export function loadConfig(env: NodeJS.ProcessEnv = process.env, now = new Date()): Config {
-  const parsed = envSchema.safeParse(env);
-  if (!parsed.success) {
-    throw new Error(`Invalid environment: ${z.prettifyError(parsed.error)}`);
-  }
-  const { AOC_YEAR, AOC_SESSION, AOC_BASE_URL, AOC_USER_AGENT, AOC_ROOT } = parsed.data;
+function parseYear(value: string | undefined): number | undefined {
+  if (value === undefined || value.trim() === "") return undefined;
+  const year = Number(value);
+  if (!Number.isInteger(year) || year < 2015)
+    throw new Error(`Invalid environment: AOC_YEAR must be a year from 2015, got "${value}"`);
+  return year;
+}
+
+function parseBaseUrl(value: string | undefined): string {
+  if (value === undefined || value.trim() === "") return "https://adventofcode.com";
+  if (!URL.canParse(value)) throw new Error(`Invalid environment: AOC_BASE_URL is not a URL: "${value}"`);
+  return value.trim().replace(/\/+$/, "");
+}
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env, now = Temporal.Now.instant()): Config {
   // People often paste the whole cookie (`session=abc`) from the devtools.
-  const session = AOC_SESSION?.replace(/^session=/, "").replace(/;$/, "") || undefined;
+  const session =
+    env["AOC_SESSION"]
+      ?.trim()
+      .replace(/^session=/, "")
+      .replace(/;$/, "")
+      .trim() || undefined;
   return {
-    year: AOC_YEAR ?? currentYear(now),
+    year: parseYear(env["AOC_YEAR"]) ?? currentYear(now),
     session,
-    baseUrl: (AOC_BASE_URL ?? "https://adventofcode.com").replace(/\/+$/, ""),
-    userAgent: AOC_USER_AGENT || "github.com/noook/aoc-2026-ts",
-    root: AOC_ROOT || repositoryRoot,
+    baseUrl: parseBaseUrl(env["AOC_BASE_URL"]),
+    userAgent: env["AOC_USER_AGENT"]?.trim() || "github.com/noook/aoc-2026-ts",
+    // Test hook: where `days/` and `.aoc/` live.
+    root: env["AOC_ROOT"] || repositoryRoot,
   };
 }
 

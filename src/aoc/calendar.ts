@@ -1,36 +1,30 @@
-/** Puzzles unlock at midnight in New York, which is a fixed UTC-5 in December. */
-const UNLOCK_UTC_HOUR = 5;
+const NEW_YORK = "America/New_York";
 
-export const LAST_DAY = 25;
+const LAST_DAY = 25;
 
-export function unlockAt(year: number, day: number): Date {
-  return new Date(Date.UTC(year, 11, day, UNLOCK_UTC_HOUR));
+/** Puzzles unlock at midnight in New York, whatever the offset (EST in December). */
+export function unlockAt(year: number, day: number): Temporal.Instant {
+  return Temporal.ZonedDateTime.from({ timeZone: NEW_YORK, year, month: 12, day }).toInstant();
 }
 
-function newYorkParts(now: Date): { year: number; month: number; day: number } {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-  }).formatToParts(now);
-  const read = (type: string): number => Number(parts.find((part) => part.type === type)?.value);
-  return { year: read("year"), month: read("month"), day: read("day") };
-}
-
-export function currentYear(now = new Date()): number {
-  return newYorkParts(now).year;
+export function currentYear(now = Temporal.Now.instant()): number {
+  return now.toZonedDateTimeISO(NEW_YORK).year;
 }
 
 /** The puzzle of the day, or undefined outside of December 1st to 25th of `year`. */
-export function todaysDay(year: number, now = new Date()): number | undefined {
-  const today = newYorkParts(now);
+export function todaysDay(year: number, now = Temporal.Now.instant()): number | undefined {
+  const today = now.toZonedDateTimeISO(NEW_YORK);
   if (today.year !== year || today.month !== 12 || today.day > LAST_DAY) return undefined;
   return today.day;
 }
 
-export function isUnlocked(year: number, day: number, now = new Date()): boolean {
-  return now.getTime() >= unlockAt(year, day).getTime();
+/** Milliseconds until the puzzle unlocks; zero or negative once it has. */
+export function untilUnlock(year: number, day: number, now = Temporal.Now.instant()): number {
+  return unlockAt(year, day).epochMilliseconds - now.epochMilliseconds;
+}
+
+export function isUnlocked(year: number, day: number, now = Temporal.Now.instant()): boolean {
+  return untilUnlock(year, day, now) <= 0;
 }
 
 /** `95_000` becomes `1m 35s`. */

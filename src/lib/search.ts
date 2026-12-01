@@ -28,7 +28,7 @@ export function shortestPath<State>(options: {
     if (options.isGoal(current.state)) {
       const path = [current.state];
       for (let step = previous.get(currentKey); step !== undefined; step = previous.get(key(step))) path.push(step);
-      return { cost: current.cost, path: path.reverse() };
+      return { cost: current.cost, path: path.toReversed() };
     }
     for (const next of options.neighbors(current.state)) {
       const cost = current.cost + (next.cost ?? 1);

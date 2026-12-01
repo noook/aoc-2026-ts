@@ -11,7 +11,7 @@ export const INPUT_FILE = "input.txt";
 export const PUZZLE_FILE = "puzzle.md";
 export const DEFAULT_EXAMPLE_FILE = "example.txt";
 
-export function cacheDir(config: Config): string {
+function cacheDir(config: Config): string {
   return join(config.root, ".aoc", String(config.year));
 }
 

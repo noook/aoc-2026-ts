@@ -6,6 +6,10 @@ Node 26 runs the TypeScript directly (no build step), vitest runs the tests.
 <!-- bench:start -->
 <!-- bench:end -->
 
+## AI policy
+
+Written by hand. AI is a last resort, when I give up on a puzzle, or a reviewer of a solution once its answer is accepted. See `AGENTS.md`.
+
 ## Setup
 
 ```sh
@@ -72,7 +76,7 @@ export default defineDay({
 | `pnpm aoc bench [day]` | Median timing of each part. `--all`, and `--store` writes the table between the markers at the top of this file. |
 | `pnpm aoc test [day]` | vitest, optionally for one day. `--watch`. |
 
-Other scripts: `pnpm test`, `pnpm lint` (oxlint, type-aware), `pnpm format`, `pnpm typecheck`, `pnpm check` (all of them, what CI runs).
+Other scripts: `pnpm test`, `pnpm lint` (oxlint, type-aware), `pnpm format`, `pnpm typecheck`, `pnpm knip` (unused code), `pnpm check` (all of them, what CI runs; a pre-push hook runs the static ones).
 
 ## Being a good citizen of adventofcode.com
 

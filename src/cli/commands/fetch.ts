@@ -1,7 +1,7 @@
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { AocError } from "../../aoc/client.ts";
-import { formatDuration, isUnlocked, unlockAt } from "../../aoc/calendar.ts";
+import { formatDuration, isUnlocked, untilUnlock } from "../../aoc/calendar.ts";
 import { dayDir, DEFAULT_EXAMPLE_FILE, INPUT_FILE, PUZZLE_FILE } from "../../aoc/paths.ts";
 import type { Puzzle } from "../../aoc/puzzle.ts";
 import { loadInput, loadPuzzle, waitForUnlock, type Services } from "../../aoc/sync.ts";
@@ -14,7 +14,7 @@ export async function fetchDay(services: Services, day: number, flags: Flags): P
   const { config } = services;
   if (!isUnlocked(config.year, day)) {
     if (!flags.wait) {
-      const wait = unlockAt(config.year, day).getTime() - Date.now();
+      const wait = untilUnlock(config.year, day);
       console.log(`${WARN} Day ${day} unlocks in ${formatDuration(wait)}. Run again then, or use --wait.`);
       return undefined;
     }

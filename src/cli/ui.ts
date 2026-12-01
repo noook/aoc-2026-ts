@@ -2,10 +2,9 @@ import { styleText } from "node:util";
 
 export const bold = (text: string): string => styleText("bold", text);
 export const dim = (text: string): string => styleText("dim", text);
-export const green = (text: string): string => styleText("green", text);
-export const red = (text: string): string => styleText("red", text);
+const green = (text: string): string => styleText("green", text);
+const red = (text: string): string => styleText("red", text);
 export const yellow = (text: string): string => styleText("yellow", text);
-export const cyan = (text: string): string => styleText("cyan", text);
 
 export const PASS = green("✓");
 export const FAIL = red("✗");

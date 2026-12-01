@@ -1,7 +1,7 @@
 import { formatDuration, padDay } from "../../aoc/calendar.ts";
 import { AocError } from "../../aoc/client.ts";
 import { dayDir } from "../../aoc/paths.ts";
-import { cachedPuzzle, loadPuzzle, type Services } from "../../aoc/sync.ts";
+import { loadPuzzle, type Services } from "../../aoc/sync.ts";
 import {
   loadDay,
   PARTS,
@@ -33,7 +33,7 @@ export async function solve(
   const day = resolveDay(config, positionals[0], "current");
   const dir = dayDir(config, day);
   const only = parsePart(flags.part);
-  const title = cachedPuzzle(config, day)?.title;
+  const title = state.title(day);
   console.log(bold(`Day ${padDay(day)}${title ? ` · ${title}` : ""}`));
 
   const solution = await loadDay(dir);

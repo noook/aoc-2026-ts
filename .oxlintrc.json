@@ -2,13 +2,18 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "vitest"],
   "categories": {
-    "correctness": "error"
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
   },
   "rules": {
     "typescript/no-deprecated": "error",
     "typescript/no-floating-promises": "error",
     "typescript/no-explicit-any": "error",
-    "no-console": "error"
+    "no-console": "error",
+    "eslint/no-await-in-loop": "off",
+    "eslint/no-shadow": "off",
+    "typescript/no-unsafe-type-assertion": "off"
   },
   "ignorePatterns": ["**/node_modules/**", ".aoc/**"],
   "overrides": [

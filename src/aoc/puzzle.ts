@@ -1,7 +1,7 @@
 import * as cheerio from "cheerio";
 import TurndownService from "turndown";
 
-export interface ExampleCandidate {
+interface ExampleCandidate {
   part: 1 | 2;
   /** The text of a `<pre><code>` block of the puzzle. Not every block is an input: check before trusting it. */
   input: string;

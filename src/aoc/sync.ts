@@ -1,10 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { unlockAt } from "./calendar.ts";
+import { untilUnlock } from "./calendar.ts";
 import type { AocClient } from "./client.ts";
 import type { Config } from "./config.ts";
 import { dayDir, INPUT_FILE, puzzleHtmlPath, PUZZLE_FILE } from "./paths.ts";
-import { parsePuzzle, type Puzzle } from "./puzzle.ts";
+import type { Puzzle } from "./puzzle.ts";
 import type { StateStore } from "./state.ts";
 
 export interface Services {
@@ -36,19 +36,16 @@ export async function loadPuzzle(
     html = await client.puzzlePage(day);
     writeFile(cache, html);
   }
+  // Loaded on demand: the HTML parser is the slowest import of the CLI.
+  const { parsePuzzle } = await import("./puzzle.ts");
   const puzzle = parsePuzzle(html);
+  if (puzzle.title) state.setTitle(day, puzzle.title);
   if (puzzle.markdown) writeFile(join(dayDir(config, day), PUZZLE_FILE), puzzle.markdown);
   for (const part of [1, 2] as const) {
     const answer = puzzle.solved[part];
     if (answer !== undefined && state.accepted(day, part) === undefined) state.markAccepted(day, part, answer);
   }
   return puzzle;
-}
-
-/** The cached puzzle if there is one; never asks the site. */
-export function cachedPuzzle(config: Config, day: number): Puzzle | undefined {
-  const cache = puzzleHtmlPath(config, day);
-  return existsSync(cache) ? parsePuzzle(readFileSync(cache, "utf-8")) : undefined;
 }
 
 export type InputStatus = "cached" | "downloaded";
@@ -70,8 +67,12 @@ export async function loadInput(
 
 /** Sleeps until the puzzle unlocks (plus a small margin), calling `tick` every second so the CLI can show a countdown. */
 export async function waitForUnlock(config: Config, day: number, tick: (remainingMs: number) => void): Promise<void> {
-  const target = unlockAt(config.year, day).getTime() + 1500;
-  for (let remaining = target - Date.now(); remaining > 0; remaining = target - Date.now()) {
+  const margin = 1500;
+  for (
+    let remaining = untilUnlock(config.year, day) + margin;
+    remaining > 0;
+    remaining = untilUnlock(config.year, day) + margin
+  ) {
     tick(remaining);
     await new Promise((resolve) => setTimeout(resolve, Math.min(1000, remaining)));
   }

@@ -29,5 +29,6 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm knip
       # Inputs are not in the repository: tests that need them are skipped, the examples run.
       - run: pnpm test

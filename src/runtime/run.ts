@@ -36,7 +36,7 @@ export function readRealInput(dir: string): string | undefined {
   return existsSync(file) ? normalizeInput(readFileSync(file, "utf-8")) : undefined;
 }
 
-export function exampleLabel(example: Example): string {
+function exampleLabel(example: Example): string {
   return example.input === undefined ? (example.file ?? DEFAULT_EXAMPLE_FILE) : "inline example";
 }
 
@@ -65,7 +65,7 @@ export async function runPart(day: AnyDay, part: PartNumber, raw: string, isExam
   return { answer: answer === undefined ? undefined : formatAnswer(answer), ms };
 }
 
-export function formatAnswer(answer: Answer): string {
+function formatAnswer(answer: Answer): string {
   return String(answer);
 }
 
