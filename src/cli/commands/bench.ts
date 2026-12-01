@@ -3,15 +3,18 @@ import { join } from "node:path";
 import { padDay } from "../../aoc/calendar.ts";
 import { dayDir } from "../../aoc/paths.ts";
 import type { Services } from "../../aoc/sync.ts";
-import { loadDay, PARTS, readRealInput, runPart, type PartNumber } from "../../runtime/run.ts";
+import { loadDay, PARTS, readRealInput, runPart, type AnyDay, type PartNumber } from "../../runtime/run.ts";
 import type { Flags } from "../args.ts";
 import { existingDays, resolveDay } from "../days.ts";
 import { bold, dim, formatMs, UserError, WARN } from "../ui.ts";
 import { parsePart } from "./solve.ts";
 
-const MIN_RUNS = 5;
+/** Runs thrown away before measuring, so the JIT has compiled the hot paths. */
+const WARMUP_RUNS = 5;
+const MIN_RUNS = 10;
 const MAX_RUNS = 10_000;
-const TARGET_MS = 400;
+/** How long the measured runs of one part should take in total. */
+const TARGET_MS = 500;
 const START_MARKER = "<!-- bench:start -->";
 const END_MARKER = "<!-- bench:end -->";
 
@@ -21,25 +24,45 @@ interface Timing {
   runs: number;
 }
 
-async function timePart(
-  solution: Awaited<ReturnType<typeof loadDay>>,
-  part: PartNumber,
-  raw: string,
-): Promise<Timing | undefined> {
-  const first = await runPart(solution, part, raw, false);
-  if (first.answer === undefined) return undefined;
-  const runs = Math.min(MAX_RUNS, Math.max(MIN_RUNS, Math.ceil(TARGET_MS / Math.max(first.ms, 0.001))));
-  const times: number[] = [];
-  for (let index = 0; index < runs; index++) times.push((await runPart(solution, part, raw, false)).ms);
-  times.sort((a, b) => a - b);
-  return { median: times[Math.floor(times.length / 2)]!, min: times[0]!, runs };
+interface DayTimings {
+  day: number;
+  parse: Timing;
+  parts: Partial<Record<PartNumber, Timing>>;
+}
+
+function summarize(samples: number[]): Timing {
+  const sorted = samples.toSorted((a, b) => a - b);
+  return { median: sorted[Math.floor(sorted.length / 2)] ?? 0, min: sorted[0] ?? 0, runs: sorted.length };
+}
+
+/** Warms up, then repeats `measure` until about TARGET_MS were spent (bounded by MIN_RUNS and MAX_RUNS). */
+async function sample(measure: () => Promise<number>): Promise<Timing> {
+  let estimate = 0;
+  for (let run = 0; run < WARMUP_RUNS; run++) estimate = await measure();
+  const runs = Math.min(MAX_RUNS, Math.max(MIN_RUNS, Math.ceil(TARGET_MS / Math.max(estimate, 0.001))));
+  const samples: number[] = [];
+  for (let run = 0; run < runs; run++) samples.push(await measure());
+  return summarize(samples);
+}
+
+/** Parsing and each part are timed on their own: a part's time never includes `parse`. */
+async function timeDay(solution: AnyDay, raw: string, only: PartNumber | undefined): Promise<Omit<DayTimings, "day">> {
+  const first = solution.part1 ? 1 : 2;
+  const parse = await sample(async () => (await runPart(solution, first, raw, false)).parseMs);
+  const parts: Partial<Record<PartNumber, Timing>> = {};
+  for (const part of PARTS) {
+    if (only !== undefined && only !== part) continue;
+    if ((await runPart(solution, part, raw, false)).answer === undefined) continue;
+    parts[part] = await sample(async () => (await runPart(solution, part, raw, false)).ms);
+  }
+  return { parse, parts };
 }
 
 export async function bench(services: Services, positionals: string[], flags: Flags): Promise<void> {
   const { config } = services;
   const days = flags.all ? existingDays(config) : [resolveDay(config, positionals[0], "current")];
   const only = parsePart(flags.part);
-  const rows: { day: number; timings: Partial<Record<PartNumber, Timing>> }[] = [];
+  const rows: DayTimings[] = [];
 
   for (const day of days) {
     const dir = dayDir(config, day);
@@ -49,26 +72,27 @@ export async function bench(services: Services, positionals: string[], flags: Fl
       continue;
     }
     const solution = await loadDay(dir);
-    const timings: Partial<Record<PartNumber, Timing>> = {};
-    for (const part of PARTS) {
-      if (only !== undefined && only !== part) continue;
-      const timing = await timePart(solution, part, raw);
-      if (timing) timings[part] = timing;
+    if (!solution.part1 && !solution.part2) {
+      console.log(`${WARN} Day ${padDay(day)}: no part implemented, skipped`);
+      continue;
     }
-    rows.push({ day, timings });
-    const cells = PARTS.map((part) => {
-      const timing = timings[part];
-      return timing
-        ? `p${part} ${bold(formatMs(timing.median))} ${dim(`(min ${formatMs(timing.min)}, ${timing.runs} runs)`)}`
-        : dim(`p${part} -`);
-    });
-    console.log(`${bold(padDay(day))}  ${cells.join("   ")}`);
+    const timings = await timeDay(solution, raw, only);
+    rows.push({ day, ...timings });
+    const show = (label: string, timing: Timing | undefined): string =>
+      timing
+        ? `${label} ${bold(formatMs(timing.median))} ${dim(`(min ${formatMs(timing.min)}, ${timing.runs} runs)`)}`
+        : dim(`${label} -`);
+    console.log(
+      `${bold(padDay(day))}  ${show("parse", timings.parse)}   ${show("p1", timings.parts[1])}   ${show("p2", timings.parts[2])}`,
+    );
   }
 
   if (flags.store) storeTable(join(config.root, "README.md"), rows);
 }
 
-function storeTable(readme: string, rows: { day: number; timings: Partial<Record<PartNumber, Timing>> }[]): void {
+const cell = (timing: Timing | undefined): string => (timing ? `\`${formatMs(timing.median)}\`` : "-");
+
+function storeTable(readme: string, rows: DayTimings[]): void {
   if (!existsSync(readme)) throw new UserError("README.md does not exist.");
   const text = readFileSync(readme, "utf-8");
   const start = text.indexOf(START_MARKER);
@@ -76,19 +100,22 @@ function storeTable(readme: string, rows: { day: number; timings: Partial<Record
   if (start === -1 || end === -1 || end < start)
     throw new UserError(`README.md needs ${START_MARKER} and ${END_MARKER}.`);
 
-  const cell = (timing: Timing | undefined): string => (timing ? `\`${formatMs(timing.median)}\`` : "-");
   const table = [
-    "| Day | Part 1 | Part 2 |",
-    "| :-: | :-: | :-: |",
+    "| Day | Parse | Part 1 | Part 2 |",
+    "| :-: | :-: | :-: | :-: |",
     ...rows.map(
-      ({ day, timings }) =>
-        `| [${padDay(day)}](./days/${padDay(day)}/solution.ts) | ${cell(timings[1])} | ${cell(timings[2])} |`,
+      ({ day, parse, parts }) =>
+        `| [${padDay(day)}](./days/${padDay(day)}/solution.ts) | ${cell(parse)} | ${cell(parts[1])} | ${cell(parts[2])} |`,
     ),
   ].join("\n");
-  const total = rows.reduce((sum, { timings }) => sum + (timings[1]?.median ?? 0) + (timings[2]?.median ?? 0), 0);
+  // The input is parsed once for the whole day here, although the CLI parses it again for each part.
+  const total = rows.reduce(
+    (sum, { parse, parts }) => sum + parse.median + (parts[1]?.median ?? 0) + (parts[2]?.median ?? 0),
+    0,
+  );
   writeFileSync(
     readme,
-    `${text.slice(0, start + START_MARKER.length)}\n\n${table}\n\n**Total: ${formatMs(total)}** (median of each part)\n\n${text.slice(end)}`,
+    `${text.slice(0, start + START_MARKER.length)}\n\n${table}\n\n**Total: ${formatMs(total)}** (median of each step, parsing counted once)\n\n${text.slice(end)}`,
   );
   console.log(dim("Table written to README.md"));
 }

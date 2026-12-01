@@ -61,3 +61,7 @@ export const ANSWER_TOO_SOON = answerPage(
 export const ANSWER_ALREADY_DONE = answerPage(
   `You don't seem to be solving the right level.  Did you already complete it? <a href="/2015/day/1">[Return to Day 1]</a>`,
 );
+
+export const ANSWER_WRONG_AFTER_MANY_GUESSES = answerPage(
+  `That's not the right answer; your answer is <span>too low</span>.  If you're stuck, make sure you're using the full input data set. Because you have guessed incorrectly 5 times on this puzzle, please wait 5 minutes before trying again. <a href="/2015/day/1">[Return to Day 1]</a>`,
+);

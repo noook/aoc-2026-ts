@@ -1,6 +1,6 @@
 import { basename } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadConfig } from "../aoc/config.ts";
+import { loadConfig, loadDotEnv } from "../aoc/config.ts";
 import { statePath } from "../aoc/paths.ts";
 import { StateStore } from "../aoc/state.ts";
 import { exampleLabel, loadDay, PARTS, readExampleInput, readRealInput, runPart } from "./run.ts";
@@ -14,6 +14,7 @@ import { exampleLabel, loadDay, PARTS, readExampleInput, readRealInput, runPart 
 export async function registerDayTests(dir: string): Promise<void> {
   const name = basename(dir);
   const day = await loadDay(dir);
+  loadDotEnv();
   const config = loadConfig();
   const number = Number(name);
 

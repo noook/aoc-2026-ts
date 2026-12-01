@@ -28,7 +28,7 @@ export async function all(services: Services): Promise<void> {
         continue;
       }
       const run = await runPart(solution, part, raw, false);
-      total += run.ms;
+      total += run.ms + run.parseMs;
       if (run.answer === undefined) {
         cells.push(dim(`p${part} unsolved`));
         continue;
@@ -36,7 +36,7 @@ export async function all(services: Services): Promise<void> {
       const accepted = state.accepted(day, part);
       const mark = accepted === undefined ? dim("?") : accepted === run.answer ? PASS : FAIL;
       if (accepted !== undefined && accepted !== run.answer) mismatches++;
-      cells.push(`p${part} ${bold(formatAnswerLine(run.answer))} ${mark} ${dim(formatMs(run.ms))}`);
+      cells.push(`p${part} ${bold(formatAnswerLine(run.answer))} ${mark} ${dim(formatMs(run.ms + run.parseMs))}`);
     }
     console.log(`${bold(padDay(day))}  ${cells.join("   ")}`);
   }

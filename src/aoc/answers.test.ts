@@ -8,6 +8,11 @@ describe("parseSubmitResponse", () => {
     ["wrong", fixtures.ANSWER_WRONG, { kind: "wrong", waitMs: 60_000 }],
     ["too high", fixtures.ANSWER_TOO_HIGH, { kind: "wrong", hint: "too-high", waitMs: 60_000 }],
     ["too low", fixtures.ANSWER_TOO_LOW, { kind: "wrong", hint: "too-low" }],
+    [
+      "too low after many guesses",
+      fixtures.ANSWER_WRONG_AFTER_MANY_GUESSES,
+      { kind: "wrong", hint: "too-low", waitMs: 300_000 },
+    ],
     ["too soon", fixtures.ANSWER_TOO_SOON, { kind: "cooldown", waitMs: 252_000 }],
     ["already solved", fixtures.ANSWER_ALREADY_DONE, { kind: "already-solved" }],
   ])("%s", (_name, html, expected) => {

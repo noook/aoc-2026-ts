@@ -26,7 +26,7 @@ Without it everything works except downloading the input and submitting.
 
 ```sh
 pnpm aoc new          # today's puzzle: days/NN/ with solution.ts, the example, your input and puzzle.md
-pnpm dev              # vitest in watch mode: the examples re-run every time you save
+pnpm dev              # vitest in watch mode on your days: the examples re-run every time you save
 pnpm aoc solve        # examples, then the real input, with timings
 pnpm aoc submit       # same, then submits the first part that is not solved yet
 ```
@@ -73,7 +73,7 @@ export default defineDay({
 | `pnpm aoc solve [day]` | Examples, then the real input. `--part 1\|2`, `--skip-examples`, `--watch`. |
 | `pnpm aoc submit [day]` | `solve`, then submit. Refuses when an example fails, or when the guess cannot be right (see below). `--force` overrides. |
 | `pnpm aoc all` | Every day on its input, compared with the accepted answers. |
-| `pnpm aoc bench [day]` | Median timing of each part. `--all`, and `--store` writes the table between the markers at the top of this file. |
+| `pnpm aoc bench [day]` | Median timing of `parse` and of each part, measured apart (a part's time never includes parsing; JIT warm-up runs are discarded). `--all`, and `--store` writes the table between the markers at the top of this file. |
 | `pnpm aoc test [day]` | vitest, optionally for one day. `--watch`. |
 
 Other scripts: `pnpm test`, `pnpm lint` (oxlint, type-aware), `pnpm format`, `pnpm typecheck`, `pnpm knip` (unused code), `pnpm check` (all of them, what CI runs; a pre-push hook runs the static ones).

@@ -18,8 +18,9 @@ export function parseSubmitResponse(html: string): SubmitOutcome {
     const outcome: SubmitOutcome = { kind: "wrong" };
     if (/too high/i.test(text)) outcome.hint = "too-high";
     else if (/too low/i.test(text)) outcome.hint = "too-low";
-    // "Please wait one minute before trying again."
-    if (/wait one minute/i.test(text)) outcome.waitMs = 60_000;
+    // "Please wait one minute before trying again." / "please wait 5 minutes before trying again."
+    const wait = parseGuessWait(text);
+    if (wait !== undefined) outcome.waitMs = wait;
     return outcome;
   }
   if (/solving the right level|already complete/i.test(text)) return { kind: "already-solved" };
@@ -36,4 +37,15 @@ function parseWait(text: string): number {
     number,
   ];
   return ((hours * 60 + minutes) * 60 + seconds) * 1000;
+}
+
+const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, ten: 10 };
+const UNIT_MS: Record<string, number> = { second: 1000, minute: 60_000, hour: 3_600_000 };
+
+/** The wait after a wrong guess: "please wait one minute" at first, then "wait 5 minutes" as guesses pile up. */
+function parseGuessWait(text: string): number | undefined {
+  const match = /wait\s+(one|two|three|four|five|ten|\d+)\s+(second|minute|hour)s?/i.exec(text);
+  if (!match) return undefined;
+  const amount = NUMBER_WORDS[match[1]!.toLowerCase()] ?? Number(match[1]);
+  return amount * (UNIT_MS[match[2]!.toLowerCase()] ?? 60_000);
 }

@@ -74,7 +74,9 @@ export async function solve(
         : accepted === run.answer
           ? `  ${PASS} ${dim("accepted by the site")}`
           : `  ${FAIL} accepted answer was ${accepted}`;
-    console.log(`  part ${part}  ${bold(formatAnswerLine(run.answer))}  ${dim(formatMs(run.ms))}${verdict}`);
+    console.log(
+      `  part ${part}  ${bold(formatAnswerLine(run.answer))}  ${dim(`${formatMs(run.ms)}, parse ${formatMs(run.parseMs)}`)}${verdict}`,
+    );
     if (accepted !== undefined && accepted !== run.answer) process.exitCode = 1;
   }
 

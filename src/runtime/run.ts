@@ -52,17 +52,26 @@ export function readExampleInput(dir: string, example: Example): string | undefi
 export interface PartRun {
   /** Undefined when the part is not implemented or returned nothing. */
   answer: string | undefined;
+  /** Time of the part itself, `parse` excluded. */
   ms: number;
+  /** Time `parse` took for this run. */
+  parseMs: number;
 }
 
 export async function runPart(day: AnyDay, part: PartNumber, raw: string, isExample: boolean): Promise<PartRun> {
   const solve = day[`part${part}`];
-  if (!solve) return { answer: undefined, ms: 0 };
-  const start = performance.now();
+  if (!solve) return { answer: undefined, ms: 0, parseMs: 0 };
   // Parse again for every part: a part that mutates its input cannot break the other one.
-  const answer = await (solve as Part<unknown>)(day.parse(raw), { isExample });
-  const ms = performance.now() - start;
-  return { answer: answer === undefined ? undefined : formatAnswer(answer), ms };
+  const parseStart = performance.now();
+  const input = day.parse(raw);
+  const partStart = performance.now();
+  const answer = await (solve as Part<unknown>)(input, { isExample });
+  const end = performance.now();
+  return {
+    answer: answer === undefined ? undefined : formatAnswer(answer),
+    ms: end - partStart,
+    parseMs: partStart - parseStart,
+  };
 }
 
 function formatAnswer(answer: Answer): string {
