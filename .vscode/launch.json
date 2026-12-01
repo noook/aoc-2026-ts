@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug a day (solve)",
+      "program": "${workspaceFolder}/src/cli/main.ts",
+      "args": ["solve", "${input:day}", "--skip-examples"],
+      "skipFiles": ["<node_internals>/**"],
+      "console": "integratedTerminal"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "day",
+      "type": "promptString",
+      "description": "Day to debug (1-25)"
+    }
+  ]
+}
