@@ -211,7 +211,7 @@ function printExamples(results: ExampleResult[]): void {
         console.log(`  ${FAIL} ${where}: the example file is missing or empty`);
         break;
       case "unchecked":
-        console.log(`  ${INFO} ${dim(`${where}: no expected value yet`)}`);
+        console.log(`  ${INFO} ${where} ${dim(`→ ${result.answer ?? "undefined"} (no expected value yet)`)}`);
         break;
     }
   }

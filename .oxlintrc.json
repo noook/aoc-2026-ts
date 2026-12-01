@@ -34,7 +34,8 @@
       "rules": {
         "vitest/no-conditional-tests": "off",
         "vitest/no-disabled-tests": "off",
-        "vitest/valid-title": "off"
+        "vitest/valid-title": "off",
+        "vitest/expect-expect": "off"
       }
     }
   ]

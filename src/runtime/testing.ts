@@ -23,8 +23,18 @@ export async function registerDayTests(dir: string): Promise<void> {
       for (const part of PARTS) {
         const label = `example ${index + 1} (${exampleLabel(example)}) part ${part}`;
         const expected = example[`part${part}`];
-        if (expected === undefined || !day[`part${part}`]) {
-          it.skip(`${label}: no expected value yet`, () => {});
+        if (!day[`part${part}`]) {
+          it.skip(`${label}: not implemented`, () => {});
+          continue;
+        }
+        if (expected === undefined) {
+          // Still run it, so `console.log` shows up in `pnpm dev` and the answer is visible; it just cannot pass or fail.
+          it(`${label}: no expected value yet`, async (context) => {
+            const raw = readExampleInput(dir, example);
+            if (raw === undefined) return context.skip(`${exampleLabel(example)} is missing or empty`);
+            const run = await runPart(day, part, raw, true);
+            return context.skip(`no expected value yet, returned ${run.answer ?? "undefined"}`);
+          });
           continue;
         }
         it(label, async () => {

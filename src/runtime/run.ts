@@ -84,7 +84,8 @@ export type ExampleResult =
   /** The part has an expected value but the example file is missing or empty. */
   | { status: "missing-file"; part: PartNumber; label: string }
   /** No expected value yet: nothing to compare. */
-  | { status: "unchecked"; part: PartNumber; label: string };
+  /** No expected value yet: nothing to compare, but the answer is shown. */
+  | { status: "unchecked"; part: PartNumber; label: string; answer: string | undefined };
 
 export async function runExamples(day: AnyDay, dir: string, only?: PartNumber): Promise<ExampleResult[]> {
   const results: ExampleResult[] = [];
@@ -95,7 +96,9 @@ export async function runExamples(day: AnyDay, dir: string, only?: PartNumber): 
       if (only !== undefined && only !== part) continue;
       const expected = example[`part${part}`];
       if (expected === undefined) {
-        if (day[`part${part}`] && raw !== undefined) results.push({ status: "unchecked", part, label });
+        if (day[`part${part}`] && raw !== undefined) {
+          results.push({ status: "unchecked", part, label, answer: (await runPart(day, part, raw, true)).answer });
+        }
         continue;
       }
       if (raw === undefined) {

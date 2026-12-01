@@ -26,7 +26,7 @@ Without it everything works except downloading the input and submitting.
 
 ```sh
 pnpm aoc new          # today's puzzle: days/NN/ with solution.ts, the example, your input and puzzle.md
-pnpm dev              # vitest in watch mode on your days: the examples re-run every time you save
+pnpm dev              # vitest in watch mode on your days: the examples re-run on save, `console.log` included
 pnpm aoc solve        # examples, then the real input, with timings
 pnpm aoc submit       # same, then submits the first part that is not solved yet
 ```
@@ -58,6 +58,7 @@ export default defineDay({
 - **Examples are the tests.** Expected values stay `undefined` until you read them in the puzzle text; the CLI and vitest skip those and say so.
   `new` saves the first code block of the puzzle as `example.txt` and prints the value the text highlights after it, which is usually the expected answer.
   `pnpm aoc examples` lists every block of the puzzle, `--save <n> [--as example2.txt]` writes one.
+- **Logging**: `console.log` in a solution shows in `pnpm dev` (verbose reporter: an example without an expected value still runs and shows what it returned), and in `pnpm aoc solve`.
 - **Examples with other parameters**: `isExample` tells a part whether it runs on an example (some puzzles change a constant, like the row to inspect).
 - **Safety net while refactoring**: once the site accepted an answer, `solve`, `all` and `pnpm test` compare your code with it, so an optimisation that changes a result is caught.
 - Helpers for parsing, grids, math, collections and graph search are in `src/lib` and imported from `#lib`: `lines`, `blocks`, `ints`, `Grid`, `PriorityQueue`, `shortestPath`, `lcmAll`...
