@@ -4,6 +4,13 @@ My solutions, plus the tooling around them: scaffold a day, download the puzzle 
 Node 26 runs the TypeScript directly (no build step), vitest runs the tests.
 
 <!-- bench:start -->
+
+| Day | Parse | Part 1 | Part 2 |
+| :-: | :-: | :-: | :-: |
+| [01](./days/01/solution.ts) | `61µs` | `53µs` | `73µs` |
+
+**Total: 187µs** (median of each step, parsing counted once)
+
 <!-- bench:end -->
 
 ## AI policy
