@@ -41,14 +41,16 @@ export default defineDay({
 
     let position = 0;
     let steps = 0;
-    for (let picks = colors.length; picks > 0; picks--) {
+    for (let remaining = colors.length; remaining > 0;) {
       let next = position;
       while (left[next] === 0) next = mod(next - 1, SIZE);
 
-      left[next]!--;
-      steps += stepsBetween(position, next);
+      steps += stepsBetween(position, next) + (left[next]! - 1) * SIZE;
+      remaining -= left[next]!;
+      left[next] = 0;
       position = next;
     }
+
     return steps;
   },
 

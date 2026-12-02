@@ -8,9 +8,9 @@ Node 26 runs the TypeScript directly (no build step), vitest runs the tests.
 | Day | Parse | Part 1 | Part 2 |
 | :-: | :-: | :-: | :-: |
 | [01](./days/01/solution.ts) | `61µs` | `53µs` | `73µs` |
-| [02](./days/02/solution.ts) | `13µs` | `1µs` | `3µs` |
+| [02](./days/02/solution.ts) | `13µs` | `1µs` | `1µs` |
 
-**Total: 205µs** (median of each step, parsing counted once)
+**Total: 203µs** (median of each step, parsing counted once)
 
 <!-- bench:end -->
 
