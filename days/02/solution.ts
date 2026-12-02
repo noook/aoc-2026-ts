@@ -1,9 +1,21 @@
-import { defineDay, lines } from "#lib";
+import { defineDay, mod } from "#lib";
 
 const PATTERN = "roygbv";
+const SIZE = PATTERN.length;
+
 const indices = new Map<string, number>();
 for (let i = 0; i < PATTERN.length; i++) {
   indices.set(PATTERN[i]!, i);
+}
+
+function stepsBetween(from: number, to: number): number {
+  return mod(to - from, SIZE) || SIZE;
+}
+
+function colorIndex(char: string): number {
+  const index = PATTERN.indexOf(char);
+  if (index === -1) throw new Error(`Unexpected character: ${char}`);
+  return index;
 }
 
 function walk(input: string) {
@@ -12,19 +24,9 @@ function walk(input: string) {
 
   for (let i = 0; i < input.length; i++) {
     const char = input[i]!;
-    const index = indices.get(char);
+    const index = colorIndex(char);
 
-    if (index === undefined) {
-      throw new Error(`Unexpected character: ${char}`);
-    }
-
-    if (index > position) {
-      count += index - position;
-    } else if (index < position) {
-      count += PATTERN.length - position + index;
-    } else {
-      count += PATTERN.length
-    }
+    count += stepsBetween(position, index);
     position = index;
   }
 
