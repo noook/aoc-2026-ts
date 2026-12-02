@@ -35,30 +35,21 @@ export default defineDay({
     return walk(colors);
   },
 
-  part2(input) {
-    const remaining = [...input];
-    const sorted: number[] = [];
+  part2(colors) {
+    const left = Array.from({ length: SIZE }, () => 0);
+    for (const color of colors) left[color]!++;
+
     let position = 0;
+    let steps = 0;
+    for (let picks = colors.length; picks > 0; picks--) {
+      let next = position;
+      while (left[next] === 0) next = mod(next - 1, SIZE);
 
-    while (remaining.length > 0) {
-      let furthest = 0;
-      let furthestDistance = -1;
-
-      for (let i = 0; i < remaining.length; i++) {
-        const index = remaining[i]!;
-        const distance = (index - position - 1 + PATTERN.length) % PATTERN.length;
-        if (distance > furthestDistance) {
-          furthest = i;
-          furthestDistance = distance;
-        }
-      }
-
-      const [char] = remaining.splice(furthest, 1);
-      sorted.push(char!);
-      position = char!;
+      left[next]!--;
+      steps += stepsBetween(position, next);
+      position = next;
     }
-
-    return walk(sorted);
+    return steps;
   },
 
   // `pnpm aoc solve` runs these before your real input, and `pnpm test` checks them.
