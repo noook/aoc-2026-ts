@@ -7,6 +7,7 @@ import { loadDay, PARTS, readRealInput, runPart, type AnyDay, type PartNumber } 
 import type { Flags } from "../args.ts";
 import { existingDays, resolveDay } from "../days.ts";
 import { bold, dim, formatMs, UserError, WARN } from "../ui.ts";
+import { mergeRows, parseTable, renderTable } from "../bench-table.ts";
 import { parsePart } from "./solve.ts";
 
 /** Runs thrown away before measuring, so the JIT has compiled the hot paths. */
@@ -90,8 +91,6 @@ export async function bench(services: Services, positionals: string[], flags: Fl
   if (flags.store) storeTable(join(config.root, "README.md"), rows);
 }
 
-const cell = (timing: Timing | undefined): string => (timing ? `\`${formatMs(timing.median)}\`` : "-");
-
 function storeTable(readme: string, rows: DayTimings[]): void {
   if (!existsSync(readme)) throw new UserError("README.md does not exist.");
   const text = readFileSync(readme, "utf-8");
@@ -100,22 +99,14 @@ function storeTable(readme: string, rows: DayTimings[]): void {
   if (start === -1 || end === -1 || end < start)
     throw new UserError(`README.md needs ${START_MARKER} and ${END_MARKER}.`);
 
-  const table = [
-    "| Day | Parse | Part 1 | Part 2 |",
-    "| :-: | :-: | :-: | :-: |",
-    ...rows.map(
-      ({ day, parse, parts }) =>
-        `| [${padDay(day)}](./days/${padDay(day)}/solution.ts) | ${cell(parse)} | ${cell(parts[1])} | ${cell(parts[2])} |`,
-    ),
-  ].join("\n");
-  // The input is parsed once for the whole day here, although the CLI parses it again for each part.
-  const total = rows.reduce(
-    (sum, { parse, parts }) => sum + parse.median + (parts[1]?.median ?? 0) + (parts[2]?.median ?? 0),
-    0,
-  );
-  writeFileSync(
-    readme,
-    `${text.slice(0, start + START_MARKER.length)}\n\n${table}\n\n**Total: ${formatMs(total)}** (median of each step, parsing counted once)\n\n${text.slice(end)}`,
-  );
-  console.log(dim("Table written to README.md"));
+  const before = text.slice(0, start + START_MARKER.length);
+  const measured = rows.map(({ day, parse, parts }) => ({
+    day,
+    parse: parse.median,
+    part1: parts[1]?.median,
+    part2: parts[2]?.median,
+  }));
+  const merged = mergeRows(parseTable(text.slice(before.length, end)), measured);
+  writeFileSync(readme, `${before}\n\n${renderTable(merged)}\n\n${text.slice(end)}`);
+  console.log(dim(`Table written to README.md (${measured.length} day(s) updated, ${merged.length} in the table)`));
 }
